@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Pengembangan Outlet Klojen - Sebaran Siswa Anemone Malang</title>
+<style>
+.viz-root{
+  color-scheme:light;
+  --page:#f9f9f9; --surface:#ffffff; --ink:#191919; --ink2:#666666; --ink3:#8a8a8a;
+  --grid:#e7e7e7; --axis:#c2c2c2; --ring:rgba(11,11,11,.10);
+  --s-aktif:#257de0; --s-cuti:#f2a600; --s-na:#c9c9c9; --s-tamat:#00b894;
+  --dalam:#1b64be; --luar:#b6d5f8;
+  --klojen:#6a4ce2; --klojen-fill:rgba(106,76,226,.08); --pusat:#ec4647;
+  --outlet:#191919; --radius-fill:rgba(37,125,224,.07); --radius-line:#84b9f3;
+  --hl:#fff6dc;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])) .viz-root{
+    color-scheme:dark;
+    --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --ink3:#7a7a7a;
+    --grid:#303030; --axis:#474747; --ring:rgba(255,255,255,.10);
+    --s-aktif:#338ced; --s-cuti:#d28e05; --s-na:#5a5a5a; --s-tamat:#00a888;
+    --dalam:#338ced; --luar:#1d3a5f;
+    --klojen:#9887ef; --klojen-fill:rgba(152,135,239,.10); --pusat:#eb6263;
+    --outlet:#efefef; --radius-fill:rgba(51,140,237,.10); --radius-line:#1b64be;
+    --hl:#2b2610;
+  }
+}
+:root[data-theme="dark"] .viz-root{
+    color-scheme:dark;
+    --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --ink3:#7a7a7a;
+    --grid:#303030; --axis:#474747; --ring:rgba(255,255,255,.10);
+    --s-aktif:#338ced; --s-cuti:#d28e05; --s-na:#5a5a5a; --s-tamat:#00a888;
+    --dalam:#338ced; --luar:#1d3a5f;
+    --klojen:#9887ef; --klojen-fill:rgba(152,135,239,.10); --pusat:#eb6263;
+    --outlet:#efefef; --radius-fill:rgba(51,140,237,.10); --radius-line:#1b64be;
+    --hl:#2b2610;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.viz-root{background:var(--page);color:var(--ink);min-height:100vh;padding:32px 20px 60px}
+main{max-width:1120px;margin:0 auto}
+header h1{font-size:30px;line-height:1.2;margin:0 0 6px}
+header p{color:var(--ink2);margin:0;font-size:15px}
+section{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:22px 24px;margin-top:20px}
+h2{font-size:20px;margin:0 0 4px}
+.sub{color:var(--ink2);font-size:14px;margin:0 0 16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:22px}
+.tile{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:18px 20px}
+.tile .lbl{color:var(--ink2);font-size:14px}
+.tile .val{font-size:40px;font-weight:650;line-height:1.15;margin:6px 0 2px}
+.tile .note{color:var(--ink2);font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--ink2);margin:0 0 12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.rows{display:grid;grid-template-columns:150px 1fr;gap:10px 14px;align-items:center}
+.rows .nm{font-size:14px;text-align:right}
+.rows .nm small{display:block;color:var(--ink2);font-size:12px}
+.bar{display:flex;align-items:center;height:28px}
+.seg{height:100%;margin-right:2px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;overflow:hidden;white-space:nowrap}
+.seg.dark-ink{color:#0b0b0b}
+.seg:first-child{border-radius:4px 0 0 4px}
+.seg.last{border-radius:0 4px 4px 0;margin-right:0}
+.seg.first.last{border-radius:4px}
+.bar .end{font-size:13px;color:var(--ink);margin-left:8px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;white-space:nowrap;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th{color:var(--ink2);font-weight:600;font-size:13px}
+th:first-child,td:first-child{text-align:left}
+tr.total td{font-weight:650;border-top:1px solid var(--axis)}
+tr.hl td{background:var(--hl)}
+.heat td.c{min-width:74px;text-align:center;font-weight:600}
+.heat td.own{outline:2px solid var(--ink);outline-offset:-3px}
+.heat td.zero{color:var(--ink3);font-weight:400}
+details{margin-top:12px;font-size:14px}
+summary{cursor:pointer;color:var(--ink2)}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.mapwrap{grid-template-columns:1fr}}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.halo{paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.ctrl{display:flex;align-items:center;gap:12px;font-size:14px;margin:0 0 12px;flex-wrap:wrap}
+.ctrl input{width:200px}
+.ctrl b{font-variant-numeric:tabular-nums}
+.ok{font-weight:600}
+.mini{display:inline-block;height:10px;border-radius:0 3px 3px 0;background:var(--klojen);vertical-align:middle}
+ul.notes{margin:0;padding-left:20px;color:var(--ink2);font-size:14px;line-height:1.6}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--ring);box-shadow:0 4px 14px rgba(0,0,0,.15);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.45;max-width:280px;z-index:9}
+[data-tip]{cursor:default}
+@media print{.viz-root{background:#fff}section,.tile{break-inside:avoid}#tip,.ctrl input{display:none}}
+</style>
+</head>
+<body class="viz-root">
+<main>
+<nav style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;font-size:14px"><a href="./" style="color:inherit;text-decoration:none;border:1px solid currentColor;border-radius:999px;padding:5px 12px;opacity:.85">&#8592; Live Maps Titik Lokasi</a><span style="border-radius:999px;padding:5px 12px;background:#257de0;color:#fff">Statistik Siswa</span></nav>
+<header>
+  <h1>Data untuk Pengembangan Outlet di Kecamatan Klojen</h1>
+  <p id="hsub"></p>
+</header>
+
+<div class="tiles" id="tiles"></div>
+
+<section>
+  <h2>1. Siswa Klojen per outlet existing (+ selisih acuan)</h2>
+  <p class="sub">Jumlah siswa tiap outlet yang alamatnya di Kec. Klojen, per status sesuai Excel, ditambah selisih acuan Aktif bulan lalu yang dimasukkan ke Klojen.</p>
+  <div id="klojenTbl"></div>
+</section>
+
+<section>
+  <h2>2. Status siswa per outlet</h2>
+  <p class="sub">Angka sesuai Excel per 11 Desember 2026 (belum final, masih awal bulan). Panjang batang = jumlah siswa. Acuan Aktif bulan lalu dan selisihnya ada di tabel.</p>
+  <div class="legend" id="lgA"></div>
+  <div class="rows" id="chartA"></div>
+  <details><summary>Lihat tabel</summary><div id="tblA"></div></details>
+</section>
+
+<section>
+  <h2>3. Siswa dari dalam dan luar area proteksi</h2>
+  <p class="sub">Area proteksi = kecamatan tempat outlet berada. Persentase dari siswa yang kecamatannya diketahui (semua status) ditambah selisih acuan yang dimasukkan ke Klojen (luar area untuk semua outlet).</p>
+  <div class="legend"><span><i style="background:var(--dalam)"></i>Dalam area outlet</span><span><i style="background:var(--luar)"></i>Luar area (alamat diketahui)</span><span><i style="background:var(--klojen)"></i>Selisih acuan, dimasukkan ke Klojen</span></div>
+  <div class="rows" id="chartB"></div>
+  <details><summary>Lihat tabel</summary><div id="tblB"></div></details>
+</section>
+
+<section>
+  <h2>4. Kecamatan asal siswa per outlet</h2>
+  <p class="sub">Jumlah siswa (semua status) per kecamatan tempat tinggal. Kotak bergaris = kecamatan outlet itu sendiri. Baris Klojen diberi warna latar; angka "+" = selisih acuan yang dimasukkan ke Klojen.</p>
+  <div class="legend" id="lgH"></div>
+  <div id="heat" style="overflow-x:auto"></div>
+</section>
+
+<section>
+  <h2>5. Peta jarak: tengah Klojen dan outlet existing</h2>
+  <p class="sub">Peta skematik dari titik Google Maps. Jarak garis lurus (bukan jarak jalan). Geser radius untuk melihat kelurahan Klojen yang berada di luar radius semua outlet.</p>
+  <div class="ctrl"><label for="rad">Radius dari tiap outlet:</label><input id="rad" type="range" min="1" max="4" step="0.5" value="2.5"><b id="radv"></b><span id="radinfo" style="color:var(--ink2)"></span></div>
+  <div class="mapwrap">
+    <div><svg id="map" role="img" aria-label="Peta skematik outlet dan Klojen" style="width:100%;height:auto;display:block"></svg></div>
+    <div id="kelTbl"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Catatan data</h2>
+  <ul class="notes" id="notes"></ul>
+</section>
+</main>
+<div id="tip" hidden></div>
+
+<script>
+const D = {"tanggal": "11 Desember 2026", "outlets": [{"nama": "Merjosari", "kecOutlet": "Lowokwaru", "ll": [-7.9419071, 112.600014], "kec": [{"kec": "Lowokwaru", "kab": "Kota Malang", "dalam": true, "n": {"Aktif": 56, "Cuti": 3, "Non Aktif": 159, "Tamat": 27}}, {"kec": "Dau", "kab": "Kab. Malang", "dalam": false, "n": {"Aktif": 23, "Cuti": 1, "Non Aktif": 59, "Tamat": 8}}, {"kec": "Sukun", "kab": "Kota Malang", "dalam": false, "n": {"Aktif": 2, "Cuti": 0, "Non Aktif": 12, "Tamat": 0}}, {"kec": "Karangploso", "kab": "Kab. Malang", "dalam": false, "n": {"Aktif": 1, "Cuti": 0, "Non Aktif": 6, "Tamat": 1}}, {"kec": "Junrejo", "kab": "Kota Batu", "dalam": false, "n": {"Aktif": 1, "Cuti": 1, "Non Aktif": 3, "Tamat": 1}}, {"kec": "Klojen", "kab": "Kota Malang", "dalam": false, "n": {"Aktif": 0, "Cuti": 0, "Non Aktif": 2, "Tamat": 0}}, {"kec": "Blimbing", "kab": "Kota Malang", "dalam": false, "n": {"Aktif": 0, "Cuti": 0, "Non Aktif": 2, "Tamat": 0}}, {"kec": "Kedungkandang", "kab": "Kota Malang", "dalam": false, "n": {"Aktif": 0, "Cuti": 0, "Non Aktif": 2, "Tamat": 0}}, {"kec": "Wagir", "kab": "Kab. Malang", "dalam": false, "n": {"Aktif": 0, "Cuti": 0, "Non Aktif": 1, "Tamat": 0}}, {"kec": "Pakis", "kab": "Kab. Malang", "dalam": false, "n": {"Aktif": 1, "Cuti": 0, "Non Aktif": 0, "Tamat": 0}}, {"kec": "Singosari", "kab": "Kab. Malang", "dalam": false, "n": {"Aktif": 0, "Cuti": 0, "Non Aktif": 1, "Tamat": 0}}], "perlu": {"Aktif": 1, "Cuti": 0, "Non Aktif": 8, "Tamat": 2}, "file": {"Aktif": 85, "Cuti": 5, "Non Aktif": 255, "Tamat": 39}, "akhir": {"Aktif": 98, "Cuti": 5, "Non Aktif": 242, "Tamat": 39}, "acuan": 98, "selisih": 13, "sumber": "Data Siswa - Anemone Merjosari Malang 11-Des-2026 085721.xlsx"}, {"nama": "Blimbing", "kecOutlet": "Blimbing", "ll": [-7.9480883, 112.6397229], "kec": [{"kec": "Blimbing", "kab": "Kota Malang", "dalam": true, "n": {"Aktif": 15, "Cuti": 0, "Non Aktif": 8, "Tamat": 1}}, {"kec": "Lowokwaru", "kab": "Kota Malang", "dalam": false, "n": {"Aktif": 24, "Cuti": 1, "Non Aktif": 8, "Tamat": 0}}, {"kec": "Klojen", "kab": "Kota Malang", "dalam": false, "n": {"Aktif": 1, "Cuti": 1, "Non Aktif": 1, "Tamat": 0}}, {"kec": "Sukun", "kab": "Kota Malang", "dalam": false, "n": {"Aktif": 1, "Cuti": 0, "Non Aktif": 1, "Tamat": 0}}, {"kec": "Kedungkandang", "kab": "Kota Malang", "dalam": false, "n": {"Aktif": 1, "Cuti": 0, "Non Aktif": 1, "Tamat": 0}}, {"kec": "Karangploso", "kab": "Kab. Malang", "dalam": false, "n": {"Aktif": 0, "Cuti": 0, "Non Aktif": 2, "Tamat": 0}}, {"kec": "Tajinan", "kab": "Kab. Malang", "dalam": false, "n": {"Aktif": 1, "Cuti": 0, "Non Aktif": 0, "Tamat": 0}}, {"kec": "Pakisaji", "kab": "Kab. Malang", "dalam": false, "n": {"Aktif": 1, "Cuti": 0, "Non Aktif": 0, "Tamat": 0}}], "perlu": {"Aktif": 1, "Cuti": 0, "Non Aktif": 2, "Tamat": 1}, "file": {"Aktif": 45, "Cuti": 2, "Non Aktif": 23, "Tamat": 2}, "akhir": {"Aktif": 49, "Cuti": 2, "Non Aktif": 19, "Tamat": 2}, "acuan": 49, "selisih": 4, "sumber": "Data Siswa - Anemone Blimbing Malang 11-Des-2026 151308.xlsx"}, {"nama": "Sawojajar", "kecOutlet": "Kedungkandang", "ll": [-7.9731065, 112.6668283], "kec": [{"kec": "Kedungkandang", "kab": "Kota Malang", "dalam": true, "n": {"Aktif": 40, "Cuti": 1, "Non Aktif": 77, "Tamat": 18}}, {"kec": "Pakis", "kab": "Kab. Malang", "dalam": false, "n": {"Aktif": 13, "Cuti": 0, "Non Aktif": 32, "Tamat": 6}}, {"kec": "Blimbing", "kab": "Kota Malang", "dalam": false, "n": {"Aktif": 11, "Cuti": 0, "Non Aktif": 11, "Tamat": 5}}, {"kec": "Lowokwaru", "kab": "Kota Malang", "dalam": false, "n": {"Aktif": 3, "Cuti": 0, "Non Aktif": 3, "Tamat": 0}}, {"kec": "Sukun", "kab": "Kota Malang", "dalam": false, "n": {"Aktif": 0, "Cuti": 0, "Non Aktif": 6, "Tamat": 0}}, {"kec": "Jabung", "kab": "Kab. Malang", "dalam": false, "n": {"Aktif": 0, "Cuti": 0, "Non Aktif": 4, "Tamat": 0}}, {"kec": "Klojen", "kab": "Kota Malang", "dalam": false, "n": {"Aktif": 2, "Cuti": 0, "Non Aktif": 1, "Tamat": 0}}, {"kec": "Tumpang", "kab": "Kab. Malang", "dalam": false, "n": {"Aktif": 1, "Cuti": 0, "Non Aktif": 1, "Tamat": 0}}, {"kec": "Bululawang", "kab": "Kab. Malang", "dalam": false, "n": {"Aktif": 0, "Cuti": 0, "Non Aktif": 2, "Tamat": 0}}, {"kec": "Tajinan", "kab": "Kab. Malang", "dalam": false, "n": {"Aktif": 0, "Cuti": 0, "Non Aktif": 1, "Tamat": 0}}, {"kec": "Dampit", "kab": "Kab. Malang", "dalam": false, "n": {"Aktif": 0, "Cuti": 0, "Non Aktif": 1, "Tamat": 0}}], "perlu": {"Aktif": 1, "Cuti": 0, "Non Aktif": 0, "Tamat": 0}, "file": {"Aktif": 71, "Cuti": 1, "Non Aktif": 139, "Tamat": 29}, "akhir": {"Aktif": 88, "Cuti": 1, "Non Aktif": 122, "Tamat": 29}, "acuan": 88, "selisih": 17, "sumber": "Data Siswa - Anemone Sawojajar Malang 11-Des-2026 151301.xlsx"}, {"nama": "Sukun", "kecOutlet": "Sukun", "ll": [-8.0055427, 112.6181369], "kec": [{"kec": "Sukun", "kab": "Kota Malang", "dalam": true, "n": {"Aktif": 5, "Cuti": 0, "Non Aktif": 5, "Tamat": 0}}, {"kec": "Wagir", "kab": "Kab. Malang", "dalam": false, "n": {"Aktif": 10, "Cuti": 0, "Non Aktif": 0, "Tamat": 0}}, {"kec": "Klojen", "kab": "Kota Malang", "dalam": false, "n": {"Aktif": 2, "Cuti": 0, "Non Aktif": 0, "Tamat": 0}}, {"kec": "Kedungkandang", "kab": "Kota Malang", "dalam": false, "n": {"Aktif": 2, "Cuti": 0, "Non Aktif": 0, "Tamat": 0}}, {"kec": "Tajinan", "kab": "Kab. Malang", "dalam": false, "n": {"Aktif": 1, "Cuti": 0, "Non Aktif": 0, "Tamat": 0}}, {"kec": "Pakisaji", "kab": "Kab. Malang", "dalam": false, "n": {"Aktif": 1, "Cuti": 0, "Non Aktif": 0, "Tamat": 0}}], "perlu": {"Aktif": 1, "Cuti": 0, "Non Aktif": 1, "Tamat": 0}, "file": {"Aktif": 22, "Cuti": 0, "Non Aktif": 6, "Tamat": 0}, "akhir": {"Aktif": 22, "Cuti": 0, "Non Aktif": 6, "Tamat": 0}, "acuan": 22, "selisih": 0, "sumber": "Data Siswa - Anemone Sukun Malang 11-Des-2026 151321.xlsx"}], "kel": [{"n": "Klojen", "ll": [-7.9728279, 112.6332737]}, {"n": "Rampal Celaket", "ll": [-7.9656993, 112.6355085]}, {"n": "Samaan", "ll": [-7.965955, 112.6310389]}, {"n": "Kiduldalem", "ll": [-7.980466, 112.6332737]}, {"n": "Sukoharjo", "ll": [-7.987511, 112.6325288]}, {"n": "Kasin", "ll": [-7.9911644, 112.6243346]}, {"n": "Kauman", "ll": [-7.9782613, 112.6273143]}, {"n": "Oro-oro Dowo", "ll": [-7.9682479, 112.6243346]}, {"n": "Bareng", "ll": [-7.9787734, 112.6183751]}, {"n": "Gadingkasri", "ll": [-7.9713053, 112.6153953]}, {"n": "Penanggungan", "ll": [-7.9576418, 112.6206099]}], "kecPin": [{"n": "Lowokwaru", "ll": [-7.943154, 112.61035]}, {"n": "Blimbing", "ll": [-7.9571024, 112.6440853]}, {"n": "Sukun", "ll": [-8.0004559, 112.6181659]}, {"n": "Kedungkandang", "ll": [-7.9808304, 112.66273]}, {"n": "Klojen", "ll": [-7.9741831, 112.629788]}], "lain": [{"n": "Singosari", "ll": [-7.890572, 112.6678425]}]};
+const ST = ['Aktif','Cuti','Non Aktif','Tamat'];
+const SC = {'Aktif':'var(--s-aktif)','Cuti':'var(--s-cuti)','Non Aktif':'var(--s-na)','Tamat':'var(--s-tamat)'};
+const DARKINK = {'Cuti':1,'Non Aktif':1};
+const f0 = n => n.toLocaleString('id-ID');
+const f1 = n => n.toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1});
+const pct = (a,b) => b ? f1(100*a/b)+'%' : '-';
+const O = D.outlets;
+const $ = id => document.getElementById(id);
+const sum = a => a.reduce((x,y)=>x+y,0);
+
+// ---- turunan
+O.forEach(o=>{
+  o.total = sum(ST.map(s=>o.file[s]));
+  o.known = sum(o.kec.map(k=>sum(ST.map(s=>k.n[s]))));
+  o.dalam = sum(o.kec.filter(k=>k.dalam).map(k=>sum(ST.map(s=>k.n[s]))));
+  const kj = o.kec.find(k=>k.kec==='Klojen');
+  o.klojen = kj ? kj.n : {'Aktif':0,'Cuti':0,'Non Aktif':0,'Tamat':0};
+  o.klojenT = sum(ST.map(s=>o.klojen[s]));
+  o.perluT = sum(ST.map(s=>o.perlu[s]));
+});
+const TOT = sum(O.map(o=>o.total)), KNOWN = sum(O.map(o=>o.known));
+const AKT = sum(O.map(o=>o.akhir['Aktif']));
+const KJ = sum(O.map(o=>o.klojenT)), KJA = sum(O.map(o=>o.klojen['Aktif']));
+const AKF = sum(O.map(o=>o.file['Aktif'])), SEL = sum(O.map(o=>o.selisih));
+
+// ---- geometri (bidang datar km, cukup akurat untuk < 20 km)
+const LAT0=-7.97, CO=Math.cos(LAT0*Math.PI/180);
+const km = p => [(p[1]-112.6)*111.32*CO, (LAT0-p[0])*110.574];
+const dist = (a,b) => {const A=km(a),B=km(b);return Math.hypot(A[0]-B[0],A[1]-B[1]);};
+const CENTER = [sum(D.kel.map(k=>k.ll[0]))/D.kel.length, sum(D.kel.map(k=>k.ll[1]))/D.kel.length];
+const near = p => O.map(o=>({o, d:dist(p,o.ll)})).sort((a,b)=>a.d-b.d);
+const cNear = near(CENTER);
+
+$('hsub').textContent = `Sebaran siswa 4 outlet Anemone di Kota Malang (Merjosari, Blimbing, Sawojajar, Sukun). Data per ${D.tanggal}. Halaman ini hanya berisi angka; tidak ada nama atau alamat siswa.`;
+
+// ---- tiles
+const tiles = [
+  ['Siswa di 4 outlet', f0(TOT), `${f0(KNOWN)} kecamatannya diketahui`],
+  ['Siswa Aktif (sesuai Excel)', f0(AKF), O.map(o=>`${o.nama} ${o.file['Aktif']}`).join(' · ') + `<br>Acuan bulan lalu ${f0(AKT)}, selisih ${f0(SEL)}`],
+  ['Siswa Klojen + selisih acuan', f0(KJ+SEL), `${KJ} tinggal di Klojen (${KJA} Aktif) + ${SEL} selisih acuan yang mungkin Aktif lagi`],
+  ['Tengah Klojen ke outlet terdekat', f1(cNear[0].d)+' km', `Anemone ${cNear[0].o.nama}; terjauh Anemone ${cNear[cNear.length-1].o.nama} ${f1(cNear[cNear.length-1].d)} km`],
+];
+$('tiles').innerHTML = tiles.map(t=>`<div class="tile"><div class="lbl">${t[0]}</div><div class="val">${t[1]}</div><div class="note">${t[2]}</div></div>`).join('');
+
+// ---- 1. tabel Klojen
+{
+  let h = `<table><tr><th>Outlet</th><th>Kec. outlet</th>${ST.map(s=>`<th>${s}</th>`).join('')}<th>Tinggal di Klojen</th><th>Selisih acuan*</th><th>Klojen + selisih</th></tr>`;
+  O.forEach(o=>{ h += `<tr><td>Anemone ${o.nama}</td><td>${o.kecOutlet}</td>${ST.map(s=>`<td>${o.klojen[s]}</td>`).join('')}<td>${o.klojenT}</td><td>${o.selisih}</td><td><b>${o.klojenT+o.selisih}</b></td></tr>`; });
+  h += `<tr class="total"><td>Total 4 outlet</td><td></td>${ST.map(s=>`<td>${sum(O.map(o=>o.klojen[s]))}</td>`).join('')}<td>${KJ}</td><td>${SEL}</td><td>${KJ+SEL}</td></tr></table>`;
+  h += `<p class="sub" style="margin:10px 0 0">* Selisih acuan = Aktif bulan lalu dikurangi Aktif di Excel (${O.map(o=>`${o.nama} ${o.acuan}−${o.file['Aktif']}`).join(', ')}). Data masih awal Desember, jadi siswa ini di Excel tercatat Non Aktif tapi mungkin Aktif lagi. Sesuai arahan, selisih ini dimasukkan ke Klojen. Alamat asli mereka tidak dicek.</p>`;
+  $('klojenTbl').innerHTML = h;
+}
+
+// ---- 2. status per outlet
+$('lgA').innerHTML = ST.map(s=>`<span><i style="background:${SC[s]}"></i>${s}</span>`).join('');
+{
+  const max = Math.max(...O.map(o=>o.total));
+  let h='';
+  O.forEach(o=>{
+    const segs = ST.filter(s=>o.file[s]>0);
+    h += `<div class="nm">Anemone ${o.nama}<small>Kec. ${o.kecOutlet}</small></div><div class="bar" style="width:100%">` +
+      segs.map((s,i)=>{const w=88*o.file[s]/max; const lab = (s==='Aktif' && w>3.5) ? o.file[s] : '';
+        return `<div class="seg ${i===0?'first':''} ${i===segs.length-1?'last':''} ${DARKINK[s]?'dark-ink':''}" style="width:${w}%;background:${SC[s]}" data-tip="<b>Anemone ${o.nama}</b><br>${s}: ${o.file[s]} siswa (${pct(o.file[s],o.total)})">${lab}</div>`}).join('') +
+      `<span class="end">${o.total}</span></div>`;
+  });
+  $('chartA').innerHTML = h;
+  let t = `<table><tr><th>Outlet</th>${ST.map(s=>`<th>${s}</th>`).join('')}<th>Total</th><th>Acuan Aktif bulan lalu</th><th>Selisih (masuk Klojen)</th></tr>`;
+  O.forEach(o=>{ t += `<tr><td>Anemone ${o.nama}</td>${ST.map(s=>`<td>${o.file[s]}</td>`).join('')}<td>${o.total}</td><td>${o.acuan ?? '-'}</td><td>${o.selisih}</td></tr>`; });
+  t += `<tr class="total"><td>Total</td>${ST.map(s=>`<td>${sum(O.map(o=>o.file[s]))}</td>`).join('')}<td>${TOT}</td><td>${sum(O.map(o=>o.acuan||0))}</td><td>${SEL}</td></tr></table>`;
+  $('tblA').innerHTML = t;
+}
+
+// ---- 3. dalam / luar
+{
+  let h='', t=`<table><tr><th>Outlet</th><th>Dalam area</th><th>Luar area</th><th>Selisih acuan (Klojen)</th><th>Jumlah</th><th>% dalam</th><th>% luar + selisih</th></tr>`;
+  O.forEach(o=>{
+    const d=o.dalam, l=o.known-d, x=o.selisih, n=o.known+x, pd=100*d/n, pl=100*l/n, px=100*x/n;
+    h += `<div class="nm">Anemone ${o.nama}<small>Kec. ${o.kecOutlet}</small></div><div class="bar" style="width:100%">
+      <div class="seg first" style="width:${pd*.92}%;background:var(--dalam)" data-tip="<b>Anemone ${o.nama}</b><br>Dalam Kec. ${o.kecOutlet}: ${d} siswa (${f1(pd)}%)">${f0(Math.round(pd))}%</div>
+      <div class="seg ${x?'':'last'} dark-ink" style="width:${pl*.92}%;background:var(--luar)" data-tip="<b>Anemone ${o.nama}</b><br>Luar area (alamat diketahui): ${l} siswa (${f1(pl)}%)">${f0(Math.round(pl))}%</div>
+      ${x?`<div class="seg last" style="width:${px*.92}%;background:var(--klojen)" data-tip="<b>Anemone ${o.nama}</b><br>Selisih acuan, dimasukkan ke Klojen: ${x} siswa (${f1(px)}%)">${px>=4?f0(Math.round(px))+'%':''}</div>`:''}
+      <span class="end">${n}</span></div>`;
+    t += `<tr><td>Anemone ${o.nama}</td><td>${d}</td><td>${l}</td><td>${x}</td><td>${n}</td><td>${f1(pd)}%</td><td>${f1(pl+px)}%</td></tr>`;
+  });
+  $('chartB').innerHTML = h; $('tblB').innerHTML = t+'</table>';
+}
+
+// ---- 4. heatmap kecamatan asal
+{
+  const KOTA = ['Klojen','Lowokwaru','Blimbing','Sukun','Kedungkandang'];
+  const all = {};
+  O.forEach(o=>o.kec.forEach(k=>{ all[k.kec] = all[k.kec] || {kab:k.kab, v:{}}; all[k.kec].v[o.nama] = sum(ST.map(s=>k.n[s])); }));
+  const tot = k => sum(O.map(o=>all[k].v[o.nama]||0));
+  const rest = Object.keys(all).filter(k=>!KOTA.includes(k)).sort((a,b)=>tot(b)-tot(a));
+  const order = KOTA.filter(k=>all[k]).concat(rest);
+  const RAMP = [[1,'#cce3fd',0],[3,'#9dc8f7',0],[6,'#6aabf1',0],[16,'#338ced',1],[51,'#2370cd',1],[151,'#0f4a96',1]];
+  const cell = v => { let r=null; RAMP.forEach(x=>{ if(v>=x[0]) r=x; }); return r; };
+  $('lgH').innerHTML = RAMP.map((x,i)=>`<span><i style="background:${x[1]}"></i>${i<RAMP.length-1 ? (x[0]===RAMP[i+1][0]-1 ? x[0] : x[0]+'-'+(RAMP[i+1][0]-1)) : x[0]+'+'}</span>`).join('') + '<span>– = 0</span>';
+  let h = `<table class="heat"><tr><th>Kecamatan asal</th><th>Kab/Kota</th>${O.map(o=>`<th style="text-align:center">${o.nama}</th>`).join('')}<th>Total</th></tr>`;
+  order.forEach(k=>{
+    h += `<tr class="${k==='Klojen'?'hl':''}"><td>${k==='Klojen'?'<b>Klojen</b>':k}</td><td style="text-align:left;color:var(--ink2)">${all[k].kab}</td>` +
+      O.map(o=>{ const v0=all[k].v[o.nama]||0, x=(k==='Klojen'?o.selisih:0), v=v0+x, c=cell(v), own=(o.kecOutlet===k);
+        if(!v) return `<td class="c zero ${own?'own':''}">–</td>`;
+        const lab = x ? `${v0} + ${x}` : v;
+        const tp = x ? `${v0} tinggal di Klojen + ${x} selisih acuan = ${v} siswa` : `${v} siswa (${pct(v,o.known)} dari siswa outlet ini)`;
+        return `<td class="c ${own?'own':''}" style="background:${c[1]};color:${c[2]?'#fff':'#0b0b0b'}" data-tip="<b>${k}</b> → Anemone ${o.nama}<br>${tp}${own?'<br>Kecamatan outlet sendiri':''}">${lab}</td>`; }).join('') +
+      `<td><b>${k==='Klojen' ? `${tot(k)} + ${SEL}` : tot(k)}</b></td></tr>`;
+  });
+  h += `<tr class="total"><td>Total diketahui</td><td></td>${O.map(o=>`<td style="text-align:center">${o.known}${o.selisih?` + ${o.selisih}`:''}</td>`).join('')}<td>${KNOWN} + ${SEL}</td></tr></table>`;
+  $('heat').innerHTML = h;
+}
+
+// ---- 5. peta
+const W=720, PAD=46;
+const pts = [...O.map(o=>o.ll), ...D.kel.map(k=>k.ll), ...D.kecPin.map(k=>k.ll)].map(km);
+const xmin=Math.min(...pts.map(p=>p[0]))-0.6, xmax=Math.max(...pts.map(p=>p[0]))+0.6;
+const ymin=Math.min(...pts.map(p=>p[1]))-0.5, ymax=Math.max(...pts.map(p=>p[1]))+0.5;
+const S=(W-2*PAD)/(xmax-xmin), H=Math.round((ymax-ymin)*S+2*PAD);
+const P = ll => { const q=km(ll); return [PAD+(q[0]-xmin)*S, PAD+(q[1]-ymin)*S]; };
+const LBL = { // posisi label kelurahan: [dx, dy, anchor]
+  'Samaan':[-9,-6,'end'], 'Rampal Celaket':[9,-6,'start'], 'Klojen':[9,4,'start'], 'Kiduldalem':[9,4,'start'],
+  'Sukoharjo':[9,4,'start'], 'Kasin':[9,4,'start'], 'Kauman':[0,17,'middle'], 'Oro-oro Dowo':[-9,-4,'end'],
+  'Bareng':[-9,4,'end'], 'Gadingkasri':[-9,4,'end'], 'Penanggungan':[-9,4,'end'] };
+const OLB = {'Merjosari':[0,-14,'middle'],'Blimbing':[0,-14,'middle'],'Sukun':[0,24,'middle'],'Sawojajar':[0,-14,'middle']};
+function hull(ps){ ps=ps.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]); const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[]; for(const p of ps){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p);}
+  for(const p of ps.slice().reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p);}
+  return lo.slice(0,-1).concat(up.slice(0,-1)); }
+function drawMap(r){
+  const c=P(CENTER), rp=r*S;
+  let s = `<rect x="0" y="0" width="${W}" height="${H}" rx="10" fill="var(--surface)"/>`;
+  // kecamatan (label saja)
+  D.kecPin.filter(k=>k.n!=='Klojen').forEach(k=>{const p=P(k.ll); s+=`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" font-size="13" fill="var(--ink3)" font-style="italic" class="halo">Kec. ${k.n}</text>`;});
+  // area Klojen (perkiraan, dari titik kelurahan diperlebar)
+  const hp = hull(D.kel.map(k=>P(k.ll))).map(p=>{const dx=p[0]-c[0],dy=p[1]-c[1],L=Math.hypot(dx,dy)||1,e=0.45*S;return [p[0]+dx/L*e,p[1]+dy/L*e];});
+  s += `<polygon points="${hp.map(p=>p.join(',')).join(' ')}" fill="var(--klojen-fill)" stroke="var(--klojen)" stroke-dasharray="5 4" stroke-width="1.5" stroke-linejoin="round"/>`;
+  const top = hp.reduce((a,b)=>a[1]<b[1]?a:b);
+  s += `<text x="${top[0]+6}" y="${top[1]-8}" font-size="13" font-weight="600" fill="var(--klojen)" class="halo">Kec. Klojen (perkiraan)</text>`;
+  // radius outlet
+  O.forEach(o=>{const p=P(o.ll); s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${rp}" fill="var(--radius-fill)" stroke="var(--radius-line)" stroke-width="1.5" stroke-dasharray="2 4"/>`;});
+  // garis tengah -> outlet
+  O.forEach(o=>{const p=P(o.ll), d=dist(CENTER,o.ll), tt=(o.nama==='Merjosari'?0.8:0.5), m=[c[0]+(p[0]-c[0])*tt,c[1]+(p[1]-c[1])*tt];
+    s+=`<line x1="${c[0]}" y1="${c[1]}" x2="${p[0]}" y2="${p[1]}" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="6 5"/>`;
+    s+=`<text x="${m[0]}" y="${m[1]-5}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)" class="halo">${f1(d)} km</text>`;});
+  // kelurahan
+  D.kel.forEach(k=>{const p=P(k.ll), n=near(k.ll)[0], out=n.d>r, L=LBL[k.n]||[9,4,'start'];
+    s+=`<g data-tip="<b>Kel. ${k.n}</b><br>Outlet terdekat: Anemone ${n.o.nama}, ${f1(n.d)} km<br>${out?'Di luar':'Di dalam'} radius ${f1(r)} km">
+      <circle cx="${p[0]}" cy="${p[1]}" r="12" fill="transparent"/>
+      <circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${out?'var(--klojen)':'var(--surface)'}" stroke="var(--klojen)" stroke-width="2"/>
+      <text x="${p[0]+L[0]}" y="${p[1]+L[1]}" text-anchor="${L[2]}" font-size="12" fill="var(--ink)" class="halo">${k.n}</text></g>`;});
+  // titik tengah
+  s += `<g data-tip="<b>Titik tengah Klojen</b><br>(rata-rata titik 11 kelurahan)<br>${cNear.map(x=>`Anemone ${x.o.nama}: ${f1(x.d)} km`).join('<br>')}">
+    <circle cx="${c[0]}" cy="${c[1]}" r="16" fill="transparent"/>
+    <circle cx="${c[0]}" cy="${c[1]}" r="9" fill="var(--surface)" stroke="var(--pusat)" stroke-width="3"/>
+    <circle cx="${c[0]}" cy="${c[1]}" r="3" fill="var(--pusat)"/>
+    <text x="${c[0]-16}" y="${c[1]+5}" text-anchor="end" font-size="13" font-weight="700" fill="var(--pusat)" class="halo">Titik tengah Klojen</text></g>`;
+  // outlet
+  O.forEach(o=>{const p=P(o.ll), L=OLB[o.nama];
+    s+=`<g data-tip="<b>Anemone ${o.nama}</b> (Kec. ${o.kecOutlet})<br>${o.total} siswa di data, ${o.file['Aktif']} Aktif (Excel)<br>Klojen: ${o.klojenT} tinggal di Klojen + ${o.selisih} selisih acuan<br>Ke titik tengah Klojen: ${f1(dist(CENTER,o.ll))} km">
+      <rect x="${p[0]-14}" y="${p[1]-14}" width="28" height="28" fill="transparent"/>
+      <rect x="${p[0]-7}" y="${p[1]-7}" width="14" height="14" rx="3" fill="var(--outlet)" stroke="var(--surface)" stroke-width="2"/>
+      <text x="${p[0]+L[0]}" y="${p[1]+L[1]}" text-anchor="${L[2]}" font-size="14" font-weight="700" fill="var(--ink)" class="halo">Anemone ${o.nama}</text></g>`;});
+  // skala & utara
+  const sx=PAD, sy=H-22;
+  s += `<line x1="${sx}" y1="${sy}" x2="${sx+S}" y2="${sy}" stroke="var(--ink)" stroke-width="2"/><line x1="${sx}" y1="${sy-5}" x2="${sx}" y2="${sy+5}" stroke="var(--ink)" stroke-width="2"/><line x1="${sx+S}" y1="${sy-5}" x2="${sx+S}" y2="${sy+5}" stroke="var(--ink)" stroke-width="2"/><text x="${sx+S/2}" y="${sy-8}" text-anchor="middle" font-size="12" fill="var(--ink2)">1 km</text>`;
+  s += `<text x="${W-PAD}" y="${PAD-14}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink2)">U ↑</text>`;
+  // legenda peta
+  const ly=H-22, lx=W-330;
+  s += `<rect x="${lx-6}" y="${ly-7}" width="14" height="14" rx="3" fill="var(--outlet)"/><text x="${lx+14}" y="${ly+4}" font-size="12" fill="var(--ink2)">Outlet existing</text>
+        <circle cx="${lx+122}" cy="${ly}" r="5" fill="var(--klojen)"/><text x="${lx+132}" y="${ly+4}" font-size="12" fill="var(--ink2)">Kelurahan di luar radius</text>`;
+  const svg=$('map'); svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML=s;
+}
+function drawKel(r){
+  const rows = D.kel.map(k=>({k, n:near(k.ll)[0]})).sort((a,b)=>b.n.d-a.n.d);
+  const out = rows.filter(x=>x.n.d>r).length;
+  $('radv').textContent = f1(r)+' km';
+  $('radinfo').textContent = `${out} dari ${rows.length} kelurahan Klojen di luar radius semua outlet`;
+  const mx = Math.max(...rows.map(x=>x.n.d));
+  let h = `<table><tr><th>Kelurahan (Klojen)</th><th>Outlet terdekat</th><th>Jarak</th><th style="width:30%"></th></tr>`;
+  const cn = cNear[0];
+  h += `<tr class="hl"><td><b>Titik tengah Klojen</b></td><td>${cn.o.nama}</td><td>${f1(cn.d)} km</td><td style="text-align:left"><span class="mini" style="width:${100*cn.d/mx}%;background:var(--pusat)"></span></td></tr>`;
+  rows.forEach(x=>{ const o=x.n.d>r;
+    h += `<tr><td>${x.k.n}</td><td>${x.n.o.nama}</td><td>${f1(x.n.d)} km</td><td style="text-align:left"><span class="mini" style="width:${100*x.n.d/mx}%;${o?'':'background:var(--axis)'}"></span>${o?' <span class="ok" title="di luar radius">✓</span>':''}</td></tr>`; });
+  h += `</table><p class="sub" style="margin:10px 0 0">✓ = di luar radius ${f1(r)} km dari semua outlet. Titik kelurahan = titik pusat kelurahan di Google Maps, bukan batas wilayah.</p>`;
+  $('kelTbl').innerHTML = h;
+}
+function upd(){ const r=+$('rad').value; drawMap(r); drawKel(r); }
+$('rad').addEventListener('input', upd); upd();
+
+// ---- catatan
+const lain = D.lain.map(x=>`Anemone ${x.n} juga ada di Google Maps, ${f1(dist(CENTER,x.ll))} km dari titik tengah Klojen; data siswanya tidak diberikan, jadi tidak masuk hitungan dan peta.`);
+$('notes').innerHTML = [
+  `Sumber: file Data Siswa tiap outlet per ${D.tanggal} (belum final, masih awal bulan): ${O.map(o=>o.sumber).join('; ')}.`,
+  `Status siswa (Aktif, Cuti, Non Aktif, Tamat) sesuai Excel per ${D.tanggal}. Data belum final karena masih awal bulan.`,
+  `Acuan Aktif bulan lalu: ${O.map(o=>`${o.nama} ${o.acuan}`).join(', ')}. Selisihnya (${SEL} siswa) di Excel tercatat Non Aktif dan mungkin Aktif lagi. Sesuai arahan, selisih ini dimasukkan ke Klojen (ditulis "+" di tabel). Siswa yang mana tidak bisa ditentukan, jadi alamat asli mereka tidak dicek dan mereka juga tetap terhitung Non Aktif di kecamatan asalnya.`,
+  `${sum(O.map(o=>o.perluT))} siswa "perlu dicek" (alamat kurang jelas atau di luar Malang Raya) tidak masuk angka per kecamatan.`,
+  `Kecamatan asal ditentukan dari alamat siswa ditambah pencarian nama jalan/perumahan di Google Maps.`,
+  `Titik outlet, kelurahan, dan kecamatan dari Google Maps. Titik tengah Klojen = rata-rata titik 11 kelurahan. Batas Klojen di peta hanya perkiraan. Radius hanya alat bantu baca, bukan aturan jarak.`,
+  ...lain,
+].map(x=>`<li>${x}</li>`).join('');
+
+// ---- tooltip
+const tip=$('tip');
+document.addEventListener('mousemove',e=>{
+  const t=e.target.closest('[data-tip]'); if(!t){tip.hidden=true;return;}
+  tip.innerHTML=t.getAttribute('data-tip'); tip.hidden=false;
+  const r=tip.getBoundingClientRect(); let x=e.clientX+14, y=e.clientY+14;
+  if(x+r.width>innerWidth-8) x=e.clientX-r.width-14; if(y+r.height>innerHeight-8) y=e.clientY-r.height-14;
+  tip.style.left=x+'px'; tip.style.top=y+'px';
+});
+</script>
+</body>
+</html>
