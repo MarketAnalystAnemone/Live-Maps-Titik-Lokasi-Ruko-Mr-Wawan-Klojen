@@ -1,0 +1,1 @@
+var json_TitikLokasi3MrWawan_9 = {"type":"FeatureCollection","name":"TitikLokasi3MrWawan_9","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},"features":[{"type":"Feature","properties":{"Name":"Scuto Malang","Keterangan":"Titik Lokasi 3 Mr Wawan"},"geometry":{"type":"Point","coordinates":[112.6337972,-7.966899]}}]}

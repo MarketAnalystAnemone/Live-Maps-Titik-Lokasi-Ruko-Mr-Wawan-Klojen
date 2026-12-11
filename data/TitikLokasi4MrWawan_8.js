@@ -1,0 +1,1 @@
+var json_TitikLokasi4MrWawan_8 = {"type":"FeatureCollection","name":"TitikLokasi4MrWawan_8","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},"features":[{"type":"Feature","properties":{"Name":"Hardcore Internet Lounge","Keterangan":"Titik Lokasi 4 Mr Wawan"},"geometry":{"type":"Point","coordinates":[112.6132224,-7.9736128]}}]}

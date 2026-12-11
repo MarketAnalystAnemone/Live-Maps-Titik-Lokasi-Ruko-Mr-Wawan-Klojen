@@ -1,0 +1,1 @@
+var json_TitikLokasi1MrWawan_11 = {"type":"FeatureCollection","name":"TitikLokasi1MrWawan_11","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},"features":[{"type":"Feature","properties":{"Name":"Bubur Ayam Haji Udin Dieng","Keterangan":"Titik Lokasi 1 Mr Wawan"},"geometry":{"type":"Point","coordinates":[112.6134282,-7.9720644]}}]}

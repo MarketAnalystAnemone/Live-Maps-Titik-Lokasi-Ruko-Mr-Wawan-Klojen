@@ -1,0 +1,1 @@
+var json_AnemoneSawojajarMalang_4 = {"type":"FeatureCollection","name":"AnemoneSawojajarMalang_4","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},"features":[{"type":"Feature","properties":{"Name":"Anemone Sawojajar Malang"},"geometry":{"type":"Point","coordinates":[112.6668283,-7.9731065]}}]}
