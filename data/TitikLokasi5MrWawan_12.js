@@ -1,0 +1,1 @@
+var json_TitikLokasi5MrWawan_12 = {"type":"FeatureCollection","name":"TitikLokasi5MrWawan_12","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},"features":[{"type":"Feature","properties":{"Name":"Jl. Galunggung No.25","Keterangan":"Titik Lokasi 5 Mr Wawan"},"geometry":{"type":"Point","coordinates":[112.6133057,-7.9706747]}}]}
